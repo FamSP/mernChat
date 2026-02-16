@@ -3,6 +3,7 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 require("dotenv").config();
 const secret = process.env.SECRET;
+const cloudianry = require("../configs/cloudinary");
 
 const signUp = async (req, res) => {
   const { fullname, email, password } = req.body;
@@ -103,5 +104,72 @@ const logout = async (req, res) => {
   }
 };
 
-const userController = { signUp, login, logout };
+const UpdateProfile = async (req, res) => {
+  try {
+    const fullname = req.body?.fullname;
+    // ? is for prevent undefine
+    const profilePicture = req.body?.profilePicture;
+    const userId = req.user._id;
+    if (fullname && profilePicture) {
+      //upload picture to cloudianry
+      const uploadResponse = await cloudianry.uploader.upload(profilePicture);
+      if (!uploadResponse) {
+        res
+          .status(500)
+          .json({ message: "Error while uploading profile picture" });
+      }
+      const updatedUser = await UserModel.findByIdAndUpdate(
+        userId,
+        { fullname: fullname, profilePic: uploadResponse.secure_url },
+        { new: true },
+      );
+
+      if (!updatedUser) {
+        res.status(500).json({ message: "Error while update" });
+      }
+      return res.status(200).json({ message: "Update SuccessFully" });
+    } else if (fullname) {
+      const updatedUser = await UserModel.findByIdAndUpdate(
+        userId,
+        { fullname: fullname },
+        { new: true },
+      );
+
+      if (!updatedUser) {
+        res.status(500).json({ message: "Error while update" });
+      }
+      return res.status(200).json({ message: "Update SuccessFully" });
+    } else if (profilePicture) {
+      const uploadResponse = await cloudianry.uploader.upload(profilePicture);
+      if (!uploadResponse) {
+        res
+          .status(500)
+          .json({ message: "Error while uploading profile picture" });
+      }
+      const updatedUser = await UserModel.findByIdAndUpdate(
+        userId,
+        { profilePic: uploadResponse.secure_url },
+        { new: true },
+      );
+
+      if (!updatedUser) {
+        res.status(500).json({ message: "Error while update" });
+      }
+      return res.status(200).json({ message: "Update SuccessFully" });
+    }
+  } catch (error) {
+    res
+      .status(500)
+      .json({ message: error.message || "error while UpdateProfile" });
+  }
+};
+
+const CheckAuth = async (req, res) => {
+  try { res.status(200).json(req.user);
+  } catch (error) {
+    res.status(500).json({ message: error.message || "error while CheckAuth" });
+  }
+};
+
+const userController = { signUp, login, logout, UpdateProfile, CheckAuth };
 module.exports = userController;
