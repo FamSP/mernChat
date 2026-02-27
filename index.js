@@ -3,19 +3,20 @@ const cors = require("cors");
 const dotenv = require("dotenv");
 const mongoose = require("mongoose");
 dotenv.config();
+const { app, server } = require("./lib/socket");
 
+const messageRouter = require("./routers/message.router.js");
 const userRouter = require("./routers/user.router.js");
 
 const PORT = process.env.PORT;
 const DB_URL = process.env.DB_URL;
-const app = express();
 const cookieParser = require("cookie-parser");
 
 app.use(
   cors({
     // เพื่อให้ใช้งานคุกกี้ได้
     credentials: true,
-    origin: [process.env.CLIENT_URL],
+    origin: process.env.CLIENT_URL,
     methods: ["GET", "POST", "PUT", "DELETE"],
     allowedHeaders: ["Content-Type", "Authorization", "x-access-token"],
   }),
@@ -42,8 +43,7 @@ if (!DB_URL) {
 }
 
 app.use("/api/v1/user", userRouter);
-app.listen(PORT, () => {
+app.use("/api/v1/message", messageRouter);
+server.listen(PORT, () => {
   console.log("Server running on http://localhost:" + PORT);
 });
-
-

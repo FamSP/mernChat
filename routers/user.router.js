@@ -6,6 +6,6 @@ const { protectedRoute } = require("../middlewares/auth.middleware");
 router.post("/signup", userController.signUp);
 router.post("/login", userController.login);
 router.post("/logout", userController.logout);
-router.post("/profile", protectedRoute, userController.UpdateProfile);
+router.put("/profile", protectedRoute, userController.UpdateProfile);
 router.get("check-auth", protectedRoute, userController.CheckAuth);
 module.exports = router;
